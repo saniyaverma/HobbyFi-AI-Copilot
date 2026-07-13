@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HobbyFi AI Copilot - Vendor Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #3b82f6;
+            --primary-dark: #1e40af;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1f2937;
+            --text-light: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            background: var(--bg);
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vendor-info {
+            background: var(--bg);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .vendor-info .label {
+            color: var(--text-light);
+            font-size: 11px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .vendor-info .value {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .stat-card .label {
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .stat-card .value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .suggested-actions {
+            margin-top: 20px;
+        }
+
+        .suggested-actions h3 {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .action-button {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            cursor: pointer;
+            font-size: 13px;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .action-button:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--text);
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary);
+            color: white;
+        }
+
+        .message.bot .message-avatar {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 60%;
+            background: var(--surface);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+            border: 1px solid var(--border);
+        }
+
+        .message.user .message-content {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .message.bot .message-content {
+            background: var(--bg);
+        }
+
+        .message.bot .message-content strong {
+            color: var(--primary);
+        }
+
+        .input-area {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 20px;
+            box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-form {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .input-field::placeholder {
+            color: var(--text-light);
+        }
+
+        .send-button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .send-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .send-button:disabled {
+            background: var(--text-light);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .confirmation-box {
+            background: var(--warning);
+            background: linear-gradient(135deg, #fef3c7 0%, #fce7f3 100%);
+            border-left: 4px solid var(--warning);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn-confirm,
+        .btn-cancel {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-confirm {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-confirm:hover {
+            background: #059669;
+        }
+
+        .btn-cancel {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-cancel:hover {
+            background: #d1d5db;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border-left: 4px solid var(--danger);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #991b1b;
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h2 {
+            font-size: 18px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .example-questions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .example-btn {
+            padding: 10px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+
+        .example-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar scrollbar-hide">
+            <div class="logo">🎯 HobbyFi Copilot</div>
+
+            <div class="vendor-info">
+                <div class="label">Vendor Name</div>
+                <div class="value" id="vendorName">Loading...</div>
+            </div>
+
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="label">👥 Total Customers</div>
+                    <div class="value" id="statCustomers">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">📅 Today's Bookings</div>
+                    <div class="value" id="statBookings">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">💳 Active Memberships</div>
+                    <div class="value" id="statMemberships">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">💰 Today's Revenue</div>
+                    <div class="value" id="statRevenue">-</div>
+                </div>
+            </div>
+
+            <div class="suggested-actions">
+                <h3>Try asking:</h3>
+                <button class="action-button" onclick="setSuggestedQuery('What is today\'s revenue?')">💰 Today's
+                    Revenue</button>
+                <button class="action-button" onclick="setSuggestedQuery('Show my active memberships')">💳 Active
+                    Memberships</button>
+                <button class="action-button" onclick="setSuggestedQuery('List bookings for tomorrow')">📅 Tomorrow's
+                    Bookings</button>
+                <button class="action-button" onclick="setSuggestedQuery('Get my KPIs')">📊 View KPIs</button>
+                <button class="action-button" onclick="setSuggestedQuery('Extend Rahul\'s trial by 7 days')">⏱️ Extend
+                    Trial</button>
+                <button class="action-button" onclick="setSuggestedQuery('List all customers')">👥 All
+                    Customers</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <h1>AI Copilot Assistant</h1>
+                <p>Your intelligent operational assistant. Ask anything about your business.</p>
+            </div>
+
+            <!-- Chat Container -->
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🤖</div>
+                        <h2>Welcome to HobbyFi AI Copilot</h2>
+                        <p>I'm here to help you manage your business operations using natural language.</p>
+                        <p>Ask me questions about revenue, bookings, memberships, and more!</p>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <form class="input-form" id="messageForm">
+                        <input type="text" class="input-field" id="messageInput"
+                            placeholder="Ask me anything... e.g., 'What is today's revenue?'" autocomplete="off">
+                        <button type="submit" class="send-button" id="sendButton">
+                            <span>Send</span>
+                            <span>→</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let isLoading = false;
+
+        // Initialize
+        async function init() {
+            try {
+                const response = await fetch(`${API_BASE}/session/init`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('vendorName').textContent = data.vendorInfo.name;
+                    loadDashboard();
+                } else {
+                    console.error('Init failed:', data);
+                    document.getElementById('vendorName').textContent = 'Vendor session unavailable';
+                }
+            } catch (error) {
+                console.error('Init error:', error);
+                document.getElementById('vendorName').textContent = 'Vendor session unavailable';
+                showError('Failed to initialize session');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            init();
+        });
+
+        // Load dashboard stats
+        async function loadDashboard() {
+            try {
+                const response = await fetch(`${API_BASE}/vendor/dashboard`);
+                const data = await response.json();
+
+                const stats = data.stats;
+                document.getElementById('statCustomers').textContent = stats.total_customers || '0';
+                document.getElementById('statBookings').textContent = stats.bookings_today || '0';
+                document.getElementById('statMemberships').textContent = stats.active_memberships || '0';
+                document.getElementById('statRevenue').textContent = stats.revenue_today
+                    ? `₹${parseInt(stats.revenue_today).toLocaleString('en-IN')}`
+                    : '₹0';
+            } catch (error) {
+                console.error('Dashboard error:', error);
+            }
+        }
+
+        // Send message
+        document.getElementById('messageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message || isLoading) return;
+
+            isLoading = true;
+            document.getElementById('sendButton').disabled = true;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+
+            try {
+                // Show loading
+                showLoading();
+
+                const response = await fetch(`${API_BASE}/copilot/ask`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+
+                const data = await response.json();
+                removeLoading();
+
+                if (data.success) {
+                    addMessage(data.response, 'bot', data.requiresConfirmation);
+                } else {
+                    addMessage(data.response || 'An error occurred', 'bot');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                removeLoading();
+                addMessage('Sorry, something went wrong. Please try again.', 'bot');
+            } finally {
+                isLoading = false;
+                document.getElementById('sendButton').disabled = false;
+                document.getElementById('messageInput').focus();
+            }
+        });
+
+        function addMessage(text, sender, requiresConfirmation = false) {
+            const messagesDiv = document.getElementById('chatMessages');
+
+            // Remove empty state if exists
+            const emptyState = messagesDiv.querySelector('.empty-state');
+            if (emptyState) {
+                emptyState.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'user' ? '👤' : '🤖';
+
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.innerHTML = text.replace(/\n/g, '<br>');
+
+            if (requiresConfirmation) {
+                const confirmBox = document.createElement('div');
+                confirmBox.className = 'confirmation-box';
+                confirmBox.innerHTML = `
+                    <div>⚠️ This action requires confirmation</div>
+                    <div class="confirmation-buttons">
+                        <button class="btn-confirm" onclick="confirm()">Confirm</button>
+                        <button class="btn-cancel" onclick="cancel()">Cancel</button>
+                    </div>
+                `;
+                content.appendChild(confirmBox);
+            }
+
+            if (sender === 'user') {
+                messageDiv.appendChild(content);
+                messageDiv.appendChild(avatar);
+            } else {
+                messageDiv.appendChild(avatar);
+                messageDiv.appendChild(content);
+            }
+
+            messagesDiv.appendChild(messageDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function showLoading() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message bot';
+            loadingDiv.id = 'loading-message';
+            loadingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <span>Thinking...</span>
+                    </div>
+                </div>
+            `;
+            messagesDiv.appendChild(loadingDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function removeLoading() {
+            const loadingDiv = document.getElementById('loading-message');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+
+        function showError(message) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.innerHTML = `⚠️ ${message}`;
+            messagesDiv.appendChild(errorDiv);
+        }
+
+        function setSuggestedQuery(query) {
+            document.getElementById('messageInput').value = query;
+            document.getElementById('messageInput').focus();
+        }
+
+        function confirm() {
+            addMessage('✓ Action confirmed and executed successfully!', 'bot');
+        }
+
+        function cancel() {
+            addMessage('Action cancelled.', 'bot');
+        }
+
+        // Initialize on load
+        window.addEventListener('load', init);
+
+        // Handle Enter key
+        document.getElementById('messageInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !isLoading) {
+                e.preventDefault();
+                document.getElementById('messageForm').dispatchEvent(new Event('submit'));
+            }
+        });
+    </script>
+</body>
+
+</html>
